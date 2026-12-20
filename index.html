@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المستقبل نت - إدارة الاشتراكات</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="المستقبل نت" />
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='88' font-weight='bold' fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E" />
+  <link id="apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='88' font-weight='bold' fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --wa: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --renew: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 720px; margin: auto; }
+    h1 { font-size: 1.3rem; margin: 4px 0 12px; color: var(--primary); text-align: center; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1; padding: 11px 6px; border: none; border-radius: 10px;
+      background: #e2e8f0; color: var(--text); font-weight: 700; cursor: pointer; font-size: 0.92rem;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .card {
+      background: var(--card); padding: 16px; border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 12px;
+    }
+    label { display: block; margin-top: 10px; font-weight: 600; font-size: 0.92rem; }
+    input, select, textarea {
+      width: 100%; padding: 11px; margin-top: 5px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 1rem; background: #fff;
+    }
+    .btn {
+      width: 100%; padding: 11px; margin-top: 10px; border: none; border-radius: 8px;
+      font-weight: 700; font-size: 0.96rem; cursor: pointer; color: #fff;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-wa { background: var(--wa); }
+    .btn-warn { background: var(--warn); }
+    .btn-renew { background: var(--renew); }
+    .btn-danger { background: var(--danger); padding: 8px 12px; font-size: 0.85rem; width: auto; }
+    .btn-ghost { background: #e2e8f0; color: var(--text); padding: 8px 12px; font-size: 0.85rem; width: auto; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
+    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .actions-grid .full { grid-column: 1 / -1; }
+
+    .sub-card { border-right: 5px solid var(--primary); }
+    .sub-card.soon { border-right-color: var(--warn); background: #fffbeb; }
+    .sub-card.expired { border-right-color: var(--danger); background: #fef2f2; }
+
+    .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: #e2e8f0; color: var(--text);
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.soon { background: #fef3c7; color: #92400e; }
+    .badge.expired { background: #fee2e2; color: #991b1b; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin: 8px 0; line-height: 1.7; }
+    .hidden { display: none; }
+    .toast { text-align: center; color: #166534; font-weight: 700; margin-top: 10px; font-size: 0.95rem; }
+
+    .toolbar { display: flex; flex-direction: column; gap: 8px; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .backup-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>شركة المستقبل نت — إدارة الاشتراكات</h1>
+    <div id="install-banner" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#ecfdf5;border:1px solid #a7f3d0;">
+      <span style="font-size:0.88rem;font-weight:700;color:#065f46;">ثبّت التطبيق على جهازك للوصول السريع</span>
+      <button id="install-btn" class="btn-primary" style="width:auto;margin-top:0;padding:7px 14px;font-size:0.85rem;white-space:nowrap;" onclick="triggerInstall()">تثبيت التطبيق</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('add')">إضافة مشترك</button>
+      <button class="tab-btn" onclick="showTab('list')">الجدول (<span id="count">0</span>)</button>
+      <button class="tab-btn" onclick="showTab('settings')">الإعدادات</button>
+    </div>
+
+    <!-- صفحة إضافة مشترك -->
+    <div id="tab-add" class="card">
+      <label>اسم المشترك</label>
+      <input id="name" placeholder="مثال: أحمد محمد" />
+
+      <label>رقم الهاتف (مع رمز الدولة، بدون + أو أصفار)</label>
+      <input id="phone" type="tel" placeholder="مثال: 9639xxxxxxxx" />
+
+      <label>نوع الباقة المختارة</label>
+      <input id="package" list="packageList" placeholder="مثال: 4 ميجا / 8 ميجا / 16 ميجا" />
+      <datalist id="packageList">
+        <option value="2 ميجا"></option>
+        <option value="4 ميجا"></option>
+        <option value="8 ميجا"></option>
+        <option value="16 ميجا"></option>
+        <option value="20 ميجا"></option>
+        <option value="مفتوحة"></option>
+      </datalist>
+
+      <label>المبلغ المدفوع</label>
+      <input id="amount" placeholder="مثال: 50000 ل.س أو 10$" />
+
+      <label>تاريخ التجديد</label>
+      <input id="startDate" type="date" />
+
+      <label>تاريخ الانتهاء</label>
+      <input id="endDate" type="date" />
+
+      <button class="btn btn-primary" onclick="addSubscriber()">حفظ المشترك</button>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <!-- صفحة الجدول -->
+    <div id="tab-list" class="hidden">
+      <div class="card toolbar">
+        <input id="searchInput" placeholder="بحث بالاسم أو رقم الهاتف أو الباقة..." oninput="renderList()" />
+        <div class="filters">
+          <button class="chip active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
+          <button class="chip" data-filter="soon" onclick="setFilter('soon', this)">قريب الانتهاء (≤ 3 أيام)</button>
+          <button class="chip" data-filter="expired" onclick="setFilter('expired', this)">منتهٍ / اليوم</button>
+        </div>
+        <div class="backup-bar">
+          <button class="btn-primary" style="width:auto;margin-top:0;padding:8px 12px;font-size:0.85rem;" onclick="toggleCsvBox()">حقن من إكسل (.xlsx / CSV)</button>
+          <button class="btn-ghost" onclick="exportBackup()">تصدير نسخة احتياطية</button>
+          <button class="btn-ghost" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+          <input id="importFile" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </div>
+        <div id="csvBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
+          <div class="hint" style="margin-bottom:6px;">
+            ارفع ملف إكسل عادي <strong>.xlsx / .xls</strong> أو <strong>.csv</strong> أو الصق صفوفاً مباشرة بالترتيب:
+            <strong>الاسم, الهاتف, الباقة, المبلغ, تاريخ_التجديد (اختياري), تاريخ_الانتهاء (اختياري)</strong>
+          </div>
+          <input id="csvFile" type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importExcelOrCsvFile(event)" style="margin-bottom:8px;" />
+          <textarea id="csvPaste" rows="4" placeholder="مثال:&#10;أحمد محمد, 963911111111, 8 ميجا, 50000 ل.س&#10;سارة علي, 963922222222, 16 ميجا, 10$"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn-wa" style="width:auto;margin-top:0;padding:8px 14px;font-size:0.88rem;" onclick="injectCsvText()">حقن البيانات الآن</button>
+            <button class="btn-ghost" onclick="downloadSampleCsv()">تحميل نموذج CSV</button>
+          </div>
+          <div id="csv-toast" class="toast" style="text-align:right;"></div>
+        </div>
+      </div>
+      <div id="list-container"></div>
+    </div>
+
+    <!-- صفحة الإعدادات (رابط قناة واتساب) -->
+    <div id="tab-settings" class="card hidden">
+      <h3 style="margin-top:0;color:var(--primary);">إعدادات الرسائل</h3>
+      <label>رابط قناة واتساب الخاصة بالشركة</label>
+      <input id="channelLink" placeholder="https://whatsapp.com/channel/..." />
+      <div class="hint">سيُضاف هذا الرابط تلقائياً إلى نهاية رسالة التجديد والتنبيه.</div>
+
+      <label>اسم الشركة</label>
+      <input id="companyName" placeholder="شركة المستقبل نت" />
+
+      <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+      <div id="settings-toast" class="toast"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'almostaqbal_net_subs_v2';
+    const SETTINGS_KEY = 'almostaqbal_net_settings_v1';
+    const startEl = document.getElementById('startDate');
+    const endEl = document.getElementById('endDate');
+    let currentFilter = 'all';
+
+    function getSettings() {
+      const defaults = {
+        channelLink: 'ضع_رابط_قناة_الواتساب_هنا',
+        companyName: 'شركة المستقبل نت'
+      };
+      try {
+        return { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+      } catch {
+        return defaults;
+      }
+    }
+
+    function loadSettingsUI() {
+      const s = getSettings();
+      document.getElementById('channelLink').value = s.channelLink;
+      document.getElementById('companyName').value = s.companyName;
+    }
+
+    function saveSettings() {
+      const channelLink = document.getElementById('channelLink').value.trim() || 'ضع_رابط_قناة_الواتساب_هنا';
+      const companyName = document.getElementById('companyName').value.trim() || 'شركة المستقبل نت';
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ channelLink, companyName }));
+      const toast = document.getElementById('settings-toast');
+      toast.textContent = 'تم حفظ الإعدادات بنجاح!';
+      setTimeout(() => (toast.textContent = ''), 2500);
+    }
+
+    function formatDate(d) {
+      return d.toISOString().split('T')[0];
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return formatDate(d);
+    }
+
+    function setDefaultDates() {
+      const todayStr = formatDate(new Date());
+      startEl.value = todayStr;
+      endEl.value = addDays(todayStr, 30);
+    }
+
+    startEl.addEventListener('change', () => {
+      if (!startEl.value) return;
+      endEl.value = addDays(startEl.value, 30);
+    });
+
+    function getSubs() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveSubs(subs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(subs));
+      document.getElementById('count').textContent = subs.length;
+    }
+
+    function showTab(tab) {
+      document.getElementById('tab-add').classList.toggle('hidden', tab !== 'add');
+      document.getElementById('tab-list').classList.toggle('hidden', tab !== 'list');
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+      const btns = document.querySelectorAll('.tab-btn');
+      btns[0].classList.toggle('active', tab === 'add');
+      btns[1].classList.toggle('active', tab === 'list');
+      btns[2].classList.toggle('active', tab === 'settings');
+      if (tab === 'list') renderList();
+      if (tab === 'settings') loadSettingsUI();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderList();
+    }
+
+    function addSubscriber() {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.replace(/\D/g, '');
+      const pkg = document.getElementById('package').value.trim() || 'غير محددة';
+      const amount = document.getElementById('amount').value.trim();
+      const startDate = startEl.value;
+      const endDate = endEl.value;
+
+      if (!name || !phone || !amount || !startDate || !endDate) {
+        return alert('يرجى تعبئة جميع الحقول المطلوبة');
+      }
+
+      const subs = getSubs();
+      subs.unshift({ id: Date.now(), name, phone, pkg, amount, startDate, endDate });
+      saveSubs(subs);
+
+      document.getElementById('name').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('package').value = '';
+      document.getElementById('amount').value = '';
+  
+    // تهيئة التطبيق للتثبيت (PWA)
+    let deferredPrompt = null;
+    (function setupManifest() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='88' font-weight='bold' fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E";
+      const manifest = {
+        name: "شركة المستقبل نت - إدارة الاشتراكات",
+        short_name: "المستقبل نت",
+        start_url: location.href,
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#0f766e",
+        dir: "rtl",
+        lang: "ar",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(link);
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'none';
+    });
+
+    function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+      } else {
+        alert(
+          'لتثبيت التطبيق كأيقونة على شاشتك:\n\n' +
+          '• على أندرويد (Chrome): اضغط قائمة المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".\n' +
+          '• على آيفون (Safari): اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".\n' +
+          '• على الكمبيوتر (Chrome / Edge): اضغط أيقونة التثبيت في شريط العنوان أعلى اليمين.'
+        );
+      }
+    }
+
+    setDefaultDates();
+
+      const toast = document.getElementById('toast');
+      toast.textContent = 'تم الحفظ بنجاح! انتقل إلى صفحة الجدول للإرسال.';
+      setTimeout(() => (toast.textContent = ''), 3000);
+    }
+
+    function daysRemaining(endDateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const end = new Date(endDateStr + 'T00:00:00');
+      return Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function openWhatsApp(phone, message) {
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function getFooter() {
+      const st = getSettings();
+      return (
+        `\n\nهذا الرقم مخصص للتواصل مع الشركة، يرجى الانضمام إلى قناتنا عبر واتساب لتصلك كل التفاصيل المهمة:\n` +
+        `${st.channelLink}`
+      );
+    }
+
+    function sendWelcome(id) {
+      const s = getSubs().find(x => x.id === id);
+      if (!s) return;
+      const st = getSettings();
+      const msg =
+        `أهلاً وسهلاً بك ضمن ${st.companyName} 🌟\n` +
+        `عزيزنا المشترك ${s.name}،\n` +
+        `تم تجديد اشتراك الإنترنت بنجاح بتاريخ: ${s.startDate}\n` +
+        `نوع الباقة: ${s.pkg || 'غير محددة'}\n` +
+        `المبلغ المدفوع: ${s.amount}\n` +
+        `علماً أن اشتراكك ينتهي بتاريخ: ${s.endDate}\n` +
+        `شكراً لثقتك بنا!` +
+        getFooter();
+      openWhatsApp(s.phone, msg);
+    }
+
+    function sendWarning(id) {
+      const s = getSubs().find(x => x.id === id);
+      if (!s) return;
+      const st = getSettings();
+      const msg =
+        `تنبيه من ${st.companyName} ⚠️\n` +
+        `عزيزنا المشترك ${s.name}،\n` +
+        `نود تذكيرك بأن اشتراك الإنترنت (باقة: ${s.pkg || 'غير محددة'}) قارب على الانتهاء.\n` +
+        `لتجنب قطع الخدمة، يرجى تسديد قيمة الاشتراك، علماً أنه بتاريخ ${s.endDate} سيتم قطع النت تلقائياً.\n` +
+        `شكراً لتعاونك.` +
+        getFooter();
+      openWhatsApp(s.phone, msg);
+    }
+
+    function quickRenew(id) {
+      const subs = getSubs();
+      const idx = subs.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const s = subs[idx];
+      const newAmount = prompt(`تجديد اشتراك ${s.name} (${s.pkg || ''}) لـ 30 يوماً.\nأدخل المبلغ المدفوع:`, s.amount);
+      if (newAmount === null) return;
+
+      const todayStr = formatDate(new Date());
+      subs[idx] = {
+        ...s,
+        amount: newAmount.trim() || s.amount,
+        startDate: todayStr,
+        endDate: addDays(todayStr, 30)
+      };
+      saveSubs(subs);
+      renderList();
+
+      if (confirm('تم التجديد! هل تريد إرسال رسالة تأكيد التجديد عبر واتساب الآن؟')) {
+        sendWelcome(id);
+      }
+    }
+
+    function deleteSub(id) {
+      if (!confirm('هل تريد حذف هذا المشترك؟')) return;
+      saveSubs(getSubs().filter(x => x.id !== id));
+      renderList();
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify(getSubs(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `almostaqbal-backup-${formatDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) return alert('ملف غير صالح');
+          saveSubs(imported);
+          renderList();
+          alert('تم استيراد النسخة الاحتياطية بنجاح.');
+        } catch {
+          alert('تعذر قراءة الملف.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function renderList() {
+      const container = document.getElementById('list-container');
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      let subs = getSubs().filter(s => {
+        const diff = daysRemaining(s.endDate);
+        const matchesQuery =
+          !query ||
+          s.name.toLowerCase().includes(query) ||
+          s.phone.includes(query) ||
+          (s.pkg || '').toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (currentFilter === 'soon') return diff > 0 && diff <= 3;
+        if (currentFilter === 'expired') return diff <= 0;
+        return true;
+      });
+
+      if (!subs.length) {
+        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">لا توجد نتائج مطابقة.</div>';
+        return;
+      }
+
+      container.innerHTML = subs.map(s => {
+        const diff = daysRemaining(s.endDate);
+        let statusClass = '', badgeClass = 'ok', badgeText = `متبقي ${diff} يوم`;
+        if (diff <= 0) {
+          statusClass = 'expired'; badgeClass = 'expired';
+          badgeText = diff === 0 ? 'ينتهي اليوم!' : `منتهي منذ ${Math.abs(diff)} يوم`;
+        } else if (diff <= 3) {
+          statusClass = 'soon'; badgeClass = 'soon';
+          badgeText = `تنبيه: متبقي ${diff} أيام`;
+        }
+
+        const warnBtn = diff <= 3
+          ? `<button class="btn btn-warn full" onclick="sendWarning(${s.id})">إرسال تنبيه القطع (واتساب)</button>`
+          : '';
+
+        return `
+          <div class="card sub-card ${statusClass}">
+            <div class="row">
+              <strong>${s.name}</strong>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="meta">
+              الهاتف: ${s.phone} | الباقة: <strong>${s.pkg || 'غير محددة'}</strong> | المبلغ: ${s.amount}<br>
+              التجديد: ${s.startDate} — الانتهاء: ${s.endDate}
+            </div>
+            <div class="actions-grid">
+              <button class="btn btn-wa" onclick="sendWelcome(${s.id})">رسالة التجديد (واتساب)</button>
+              <button class="btn btn-renew" onclick="quickRenew(${s.id})">تجديد سريع (+30 يوم)</button>
+              ${warnBtn}
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn-danger" onclick="deleteSub(${s.id})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCsvBox() {
+      document.getElementById('csvBox').classList.toggle('hidden');
+    }
+
+    function downloadSampleCsv() {
+      const sample =
+        "الاسم,الهاتف,الباقة,المبلغ,تاريخ_التجديد,تاريخ_الانتهاء\n" +
+        "أحمد محمد,963911111111,8 ميجا,50000 ل.س,2026-12-21,2027-01-20\n" +
+        "سارة علي,963922222222,16 ميجا,10$,2026-12-21,2027-01-20";
+      const blob = new Blob(["\uFEFF" + sample], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'almostaqbal-sample.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function parseDelimitedLine(line) {
+      const delim = line.includes('\t') ? '\t' : (line.includes(';') ? ';' : ',');
+      const result = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === delim && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function normalizeExcelDate(val, fallbackStr) {
+      if (!val) return fallbackStr;
+      if (typeof val === 'number' && typeof XLSX !== 'undefined') {
+        const parsed = XLSX.SSF.parse_date_code(val);
+        if (parsed && parsed.y && parsed.m && parsed.d) {
+          const mm = String(parsed.m).padStart(2, '0');
+          const dd = String(parsed.d).padStart(2, '0');
+          return `${parsed.y}-${mm}-${dd}`;
+        }
+      }
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (slashMatch) {
+        const dd = String(slashMatch[1]).padStart(2, '0');
+        const mm = String(slashMatch[2]).padStart(2, '0');
+        return `${slashMatch[3]}-${mm}-${dd}`;
+      }
+      return fallbackStr;
+    }
+
+    function injectRows(rows) {
+      if (!rows || !rows.length) return alert('لا توجد بيانات لحقنها.');
+
+      const subs = getSubs();
+      const todayStr = formatDate(new Date());
+      let added = 0;
+
+      rows.forEach((cols, idx) => {
+        if (!Array.isArray(cols) || cols.length < 2) return;
+
+        const firstStr = String(cols[0] ?? '').trim();
+        const firstLower = firstStr.toLowerCase();
+        if (idx === 0 && (firstLower.includes('الاسم') || firstLower === 'name')) return;
+
+        const name = firstStr;
+        const phone = String(cols[1] ?? '').replace(/\D/g, '');
+        if (!name || !phone) return;
+
+        const pkg = String(cols[2] ?? '').trim() || 'غير محددة';
+        const amount = String(cols[3] ?? '').trim() || 'غير محدد';
+        const startDate = normalizeExcelDate(cols[4], todayStr);
+        const endDate = normalizeExcelDate(cols[5], addDays(startDate, 30));
+
+        subs.unshift({
+          id: Date.now() + Math.random(),
+          name,
+          phone,
+          pkg,
+          amount,
+          startDate,
+          endDate
+        });
+        added++;
+      });
+
+      if (!added) return alert('لم يتم العثور على صفوف صالحة. تأكد من وجود الاسم ورقم الهاتف.');
+
+      saveSubs(subs);
+      renderList();
+      const toast = document.getElementById('csv-toast');
+      toast.textContent = `تم حقن ${added} مشترك بنجاح!`;
+      setTimeout(() => (toast.textContent = ''), 4000);
+    }
+
+    function injectCsvString(rawText) {
+      const lines = rawText
+        .replace(/^\uFEFF/, '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+      const rows = lines.map(parseDelimitedLine);
+      injectRows(rows);
+    }
+
+    function injectCsvText() {
+      const text = document.getElementById('csvPaste').value;
+      injectCsvString(text);
+    }
+
+    function importExcelOrCsvFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const lower = file.name.toLowerCase();
+
+      if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
+        if (typeof XLSX === 'undefined') {
+          alert('مكتبة قراءة ملفات الإكسل تحتاج لاتصال إنترنت عند فتح الصفحة، أو احفظ الملف بصيغة CSV.');
+          event.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: true });
+            injectRows(rows);
+          } catch {
+            alert('تعذر قراءة ملف الإكسل.');
+          }
+          event.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => {
+          injectCsvString(reader.result);
+          event.target.value = '';
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    setDefaultDates();
+    saveSubs(getSubs());
+    loadSettingsUI();
+  </script>
+</body>
+</html>
