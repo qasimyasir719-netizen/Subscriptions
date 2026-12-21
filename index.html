@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>المستقبل نت - إدارة الاشتراكات</title>
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#0b0c10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,114 +16,131 @@
   <style>
     :root,
     html[data-theme="dark"] {
-      --primary: #9f1239;
-      --primary-hover: #be123c;
-      --wa: #16a34a;
-      --warn: #d97706;
-      --danger: #dc2626;
-      --renew: #be123c;
-      --bg: #09090b;
-      --card: #140b0e;
-      --text: #f5f5f5;
-      --muted: #d4a5ad;
-      --border: #4c1d28;
-      --divider: #2a1016;
-      --tab-bg: #1f0e13;
-      --soon-bg: #291d08;
-      --expired-bg: #3b0a14;
-      --banner-bg: #240b12;
-      --banner-border: #881337;
-      --banner-text: #fecdd3;
-      --shadow: 0 4px 14px rgba(0,0,0,0.55);
+      --primary: #881337;
+      --primary-hover: #9f1239;
+      --accent-soft: #fda4af;
+      --wa: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --renew: #6d142e;
+      --bg: #0b0c10;
+      --card: #160e12;
+      --text: #f8fafc;
+      --muted: #c9aeb5;
+      --border: #3b1520;
+      --divider: #261017;
+      --tab-bg: #1d1216;
+      --soon-bg: #231a0d;
+      --expired-bg: #260d14;
+      --banner-bg: #1b0c12;
+      --banner-border: #6d142e;
+      --banner-text: #ffe4e6;
+      --shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
     html[data-theme="light"] {
       --primary: #7f1d1d;
       --primary-hover: #991b1b;
+      --accent-soft: #7f1d1d;
       --wa: #15803d;
       --warn: #b45309;
       --danger: #b91c1c;
-      --renew: #7f1d1d;
-      --bg: #faf5f6;
+      --renew: #5c1628;
+      --bg: #f8f6f7;
       --card: #ffffff;
-      --text: #18080c;
-      --muted: #6b3b45;
-      --border: #e2c2c9;
-      --divider: #f1dfe3;
-      --tab-bg: #f6e7ea;
+      --text: #1c1917;
+      --muted: #785c63;
+      --border: #e7d8dc;
+      --divider: #f0e6e9;
+      --tab-bg: #f1e6e9;
       --soon-bg: #fffbeb;
       --expired-bg: #fef2f2;
-      --banner-bg: #fdf2f4;
-      --banner-border: #f3c6cf;
-      --banner-text: #7f1d1d;
-      --shadow: 0 2px 8px rgba(127,29,29,0.08);
+      --banner-bg: #fdf6f7;
+      --banner-border: #e5c4cc;
+      --banner-text: #6d142e;
+      --shadow: 0 4px 16px rgba(28,25,23,0.06);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
     .container { max-width: 720px; margin: auto; }
-    h1 { font-size: 1.3rem; margin: 4px 0 12px; color: var(--primary); text-align: center; }
+    h1 { font-size: 1.22rem; margin: 0; color: var(--text); text-align: right; flex: 1; letter-spacing: -0.2px; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
-      flex: 1; padding: 11px 6px; border: none; border-radius: 10px;
-      background: var(--tab-bg); color: var(--text); font-weight: 700; cursor: pointer; font-size: 0.92rem;
+      flex: 1; padding: 11px 6px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--tab-bg); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 0.9rem;
+      transition: 0.2s ease;
     }
-    .tab-btn.active { background: var(--primary) !important; color: #fff !important; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--renew)) !important;
+      color: #fff !important; border-color: transparent;
+      box-shadow: 0 4px 14px rgba(136,19,55,0.35);
+    }
 
     .card {
-      background: var(--card); padding: 16px; border-radius: 12px;
-      box-shadow: var(--shadow); margin-bottom: 12px;
+      background: var(--card); padding: 16px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 12px;
     }
-    label { display: block; margin-top: 10px; font-weight: 600; font-size: 0.92rem; }
+    label { display: block; margin-top: 11px; font-weight: 600; font-size: 0.9rem; color: var(--muted); }
     input, select, textarea {
-      width: 100%; padding: 11px; margin-top: 5px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 1rem; background: var(--bg); color: var(--text);
+      width: 100%; padding: 11px 12px; margin-top: 6px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.98rem; background: var(--bg); color: var(--text);
+      outline: none; transition: border-color 0.2s ease;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-hover); }
     .btn {
-      width: 100%; padding: 11px; margin-top: 10px; border: none; border-radius: 8px;
-      font-weight: 700; font-size: 0.96rem; cursor: pointer; color: #fff;
+      width: 100%; padding: 11px; margin-top: 10px; border: none; border-radius: 10px;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; color: #fff; transition: 0.2s ease;
     }
-    .btn-primary { background: var(--primary); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--renew)); }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-wa { background: var(--wa); }
     .btn-warn { background: var(--warn); }
     .btn-renew { background: var(--renew); }
-    .btn-danger { background: var(--danger); padding: 8px 12px; font-size: 0.85rem; width: auto; }
-    .btn-ghost { background: var(--tab-bg); color: var(--text); padding: 8px 12px; font-size: 0.85rem; width: auto; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-danger { background: var(--danger); padding: 8px 12px; font-size: 0.84rem; width: auto; border-radius: 9px; }
+    .btn-ghost { background: var(--tab-bg); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; font-size: 0.84rem; width: auto; border-radius: 9px; cursor: pointer; font-weight: 600; }
 
     .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .actions-grid .full { grid-column: 1 / -1; }
 
-    .sub-card { border-right: 5px solid var(--primary); }
+    .sub-card { border-right: 4px solid var(--primary-hover); }
     .sub-card.soon { border-right-color: var(--warn); background: var(--soon-bg); }
     .sub-card.expired { border-right-color: var(--danger); background: var(--expired-bg); }
 
     .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
       background: var(--tab-bg); color: var(--text);
     }
-    .badge.ok { background: #dcfce7; color: #166534; }
-    .badge.soon { background: #fef3c7; color: #92400e; }
-    .badge.expired { background: #fee2e2; color: #991b1b; }
-    .meta { color: var(--muted); font-size: 0.9rem; margin: 8px 0; line-height: 1.7; }
+    .badge.ok { background: rgba(21,128,61,0.18); color: #4ade80; }
+    .badge.soon { background: rgba(180,83,9,0.2); color: #fbbf24; }
+    .badge.expired { background: rgba(185,28,28,0.22); color: #fca5a5; }
+    html[data-theme="light"] .badge.ok { background: #dcfce7; color: #166534; }
+    html[data-theme="light"] .badge.soon { background: #fef3c7; color: #92400e; }
+    html[data-theme="light"] .badge.expired { background: #fee2e2; color: #991b1b; }
+
+    .meta { color: var(--muted); font-size: 0.89rem; margin: 8px 0; line-height: 1.75; }
     .hidden { display: none; }
-    .toast { text-align: center; color: #22c55e; font-weight: 700; margin-top: 10px; font-size: 0.95rem; }
+    .toast { text-align: center; color: #4ade80; font-weight: 700; margin-top: 10px; font-size: 0.92rem; }
+    html[data-theme="light"] .toast { color: #15803d; }
 
     .toolbar { display: flex; flex-direction: column; gap: 8px; }
     .filters { display: flex; gap: 6px; flex-wrap: wrap; }
     .chip {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
     .chip.active { background: var(--primary) !important; border-color: var(--primary) !important; color: #fff !important; }
-    .backup-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .backup-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 12px; }
-    .topbar h1 { margin: 0; text-align: right; flex: 1; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin: 2px 0 12px; padding: 10px 12px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
     .theme-btn {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
-      cursor: pointer; white-space: nowrap; box-shadow: var(--shadow);
+      border: 1px solid var(--border); background: var(--tab-bg); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.83rem;
+      cursor: pointer; white-space: nowrap;
     }
     #install-banner { background: var(--banner-bg) !important; border-color: var(--banner-border) !important; }
     #install-banner span { color: var(--banner-text) !important; }
@@ -133,13 +150,13 @@
 <body>
   <div class="container">
     <div class="topbar">
-      <img src="./icon-192.png" alt="شعار المستقبل نت" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" />
+      <img src="./icon-192.png" alt="شعار المستقبل نت" style="width:42px;height:42px;border-radius:11px;object-fit:cover;border:1px solid var(--border);" />
       <h1>شركة المستقبل نت — إدارة الاشتراكات</h1>
       <button id="theme-btn" class="theme-btn" type="button" onclick="toggleTheme()">☀️ نهاري</button>
     </div>
     <div id="install-banner" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;">
       <span style="font-size:0.88rem;font-weight:700;">ثبّت التطبيق على جهازك للوصول السريع</span>
-      <button id="install-btn" class="btn-primary" style="width:auto;margin-top:0;padding:7px 14px;font-size:0.85rem;white-space:nowrap;" onclick="triggerInstall()">تثبيت التطبيق</button>
+      <button id="install-btn" class="btn-primary" style="width:auto;margin-top:0;padding:7px 14px;font-size:0.85rem;white-space:nowrap;border:none;border-radius:9px;color:#fff;font-weight:700;cursor:pointer;" onclick="triggerInstall()">تثبيت التطبيق</button>
     </div>
 
     <div class="tabs">
@@ -190,7 +207,7 @@
           <button class="chip" data-filter="expired" onclick="setFilter('expired', this)">منتهٍ / اليوم</button>
         </div>
         <div class="backup-bar">
-          <button class="btn-primary" style="width:auto;margin-top:0;padding:8px 12px;font-size:0.85rem;" onclick="toggleCsvBox()">حقن من إكسل (.xlsx / CSV)</button>
+          <button class="btn-primary" style="width:auto;margin-top:0;padding:8px 12px;font-size:0.84rem;border:none;border-radius:9px;color:#fff;font-weight:700;cursor:pointer;" onclick="toggleCsvBox()">حقن من إكسل (.xlsx / CSV)</button>
           <button class="btn-ghost" onclick="exportBackup()">تصدير نسخة احتياطية</button>
           <button class="btn-ghost" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
           <input id="importFile" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
@@ -203,7 +220,7 @@
           <input id="csvFile" type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importExcelOrCsvFile(event)" style="margin-bottom:8px;" />
           <textarea id="csvPaste" rows="4" placeholder="مثال:&#10;أحمد محمد, 963911111111, 8 ميجا, 50000 ل.س&#10;سارة علي, 963922222222, 16 ميجا, 10$"></textarea>
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <button class="btn-wa" style="width:auto;margin-top:0;padding:8px 14px;font-size:0.88rem;" onclick="injectCsvText()">حقن البيانات الآن</button>
+            <button class="btn-wa" style="width:auto;margin-top:0;padding:8px 14px;font-size:0.88rem;border:none;border-radius:9px;color:#fff;font-weight:700;cursor:pointer;" onclick="injectCsvText()">حقن البيانات الآن</button>
             <button class="btn-ghost" onclick="downloadSampleCsv()">تحميل نموذج CSV</button>
           </div>
           <div id="csv-toast" class="toast" style="text-align:right;"></div>
@@ -214,7 +231,7 @@
 
     <!-- صفحة الإعدادات -->
     <div id="tab-settings" class="card hidden">
-      <h3 style="margin-top:0;color:var(--primary);">إعدادات الرسائل</h3>
+      <h3 style="margin-top:0;color:var(--text);">إعدادات الرسائل</h3>
       <label>رابط قناة واتساب الخاصة بالشركة</label>
       <input id="channelLink" placeholder="https://whatsapp.com/channel/..." />
       <div class="hint">سيُضاف هذا الرابط تلقائياً إلى نهاية رسالة التجديد والتنبيه.</div>
@@ -242,7 +259,7 @@
       const btn = document.getElementById('theme-btn');
       if (btn) btn.textContent = mode === 'dark' ? '☀️ نهاري' : '🌙 داكن';
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', mode === 'dark' ? '#09090b' : '#7f1d1d');
+      if (metaTheme) metaTheme.setAttribute('content', mode === 'dark' ? '#0b0c10' : '#7f1d1d');
     }
 
     function toggleTheme() {
