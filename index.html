@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المستقبل نت - إدارة الاشتراكات</title>
+  <title>Ø§Ù„Ù…Ø³ØªÙ‚Ø¨Ù„ Ù†Øª - Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ø§Ø´ØªØ±Ø§ÙƒØ§Øª</title>
   <meta name="theme-color" content="#0f766e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="المستقبل نت" />
+  <meta name="apple-mobile-web-app-title" content="Ø§Ù„Ù…Ø³ØªÙ‚Ø¨Ù„ Ù†Øª" />
   <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='88' font-weight='bold' fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E" />
   <link id="apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='88' font-weight='bold' fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -23,6 +24,35 @@
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
+      --border: #cbd5e1;
+      --divider: #e2e8f0;
+      --tab-bg: #e2e8f0;
+      --soon-bg: #fffbeb;
+      --expired-bg: #fef2f2;
+      --banner-bg: #ecfdf5;
+      --banner-border: #a7f3d0;
+      --banner-text: #065f46;
+      --shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    html[data-theme="dark"] {
+      --primary: #14b8a6;
+      --wa: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --renew: #3b82f6;
+      --bg: #0b1220;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --divider: #1e293b;
+      --tab-bg: #1e293b;
+      --soon-bg: #2a210c;
+      --expired-bg: #2b1215;
+      --banner-bg: #0d2b26;
+      --banner-border: #115e59;
+      --banner-text: #99f6e4;
+      --shadow: 0 2px 8px rgba(0,0,0,0.35);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
@@ -84,79 +114,100 @@
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .backup-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 12px; }
+    .topbar h1 { margin: 0; text-align: right; flex: 1; }
+    .theme-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; white-space: nowrap; box-shadow: var(--shadow);
+    }
+    .tab-btn { background: var(--tab-bg); }
+    .card { box-shadow: var(--shadow); }
+    input, select, textarea { border-color: var(--border); background: var(--bg); color: var(--text); }
+    .btn-ghost { background: var(--tab-bg); color: var(--text); }
+    .chip { border-color: var(--border); background: var(--bg); color: var(--text); }
+    .badge { background: var(--tab-bg); color: var(--text); }
+    .sub-card.soon { background: var(--soon-bg); }
+    .sub-card.expired { background: var(--expired-bg); }
+    #install-banner { background: var(--banner-bg) !important; border-color: var(--banner-border) !important; }
+    #install-banner span { color: var(--banner-text) !important; }
+    #csvBox { border-top-color: var(--divider) !important; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>شركة المستقبل نت — إدارة الاشتراكات</h1>
+    <div class="topbar">
+      <h1>Ø´Ø±ÙƒØ© Ø§Ù„Ù…Ø³ØªÙ‚Ø¨Ù„ Ù†Øª â€” Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ø§Ø´ØªØ±Ø§ÙƒØ§Øª</h1>
+      <button id="theme-btn" class="theme-btn" type="button" onclick="toggleTheme()">ðŸŒ™ Ø¯Ø§ÙƒÙ†</button>
+    </div>
     <div id="install-banner" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#ecfdf5;border:1px solid #a7f3d0;">
-      <span style="font-size:0.88rem;font-weight:700;color:#065f46;">ثبّت التطبيق على جهازك للوصول السريع</span>
-      <button id="install-btn" class="btn-primary" style="width:auto;margin-top:0;padding:7px 14px;font-size:0.85rem;white-space:nowrap;" onclick="triggerInstall()">تثبيت التطبيق</button>
+      <span style="font-size:0.88rem;font-weight:700;color:#065f46;">Ø«Ø¨Ù‘Øª Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ Ø¹Ù„Ù‰ Ø¬Ù‡Ø§Ø²Ùƒ Ù„Ù„ÙˆØµÙˆÙ„ Ø§Ù„Ø³Ø±ÙŠØ¹</span>
+      <button id="install-btn" class="btn-primary" style="width:auto;margin-top:0;padding:7px 14px;font-size:0.85rem;white-space:nowrap;" onclick="triggerInstall()">ØªØ«Ø¨ÙŠØª Ø§Ù„ØªØ·Ø¨ÙŠÙ‚</button>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('add')">إضافة مشترك</button>
-      <button class="tab-btn" onclick="showTab('list')">الجدول (<span id="count">0</span>)</button>
-      <button class="tab-btn" onclick="showTab('settings')">الإعدادات</button>
+      <button class="tab-btn active" onclick="showTab('add')">Ø¥Ø¶Ø§ÙØ© Ù…Ø´ØªØ±Ùƒ</button>
+      <button class="tab-btn" onclick="showTab('list')">Ø§Ù„Ø¬Ø¯ÙˆÙ„ (<span id="count">0</span>)</button>
+      <button class="tab-btn" onclick="showTab('settings')">Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª</button>
     </div>
 
-    <!-- صفحة إضافة مشترك -->
+    <!-- ØµÙØ­Ø© Ø¥Ø¶Ø§ÙØ© Ù…Ø´ØªØ±Ùƒ -->
     <div id="tab-add" class="card">
-      <label>اسم المشترك</label>
-      <input id="name" placeholder="مثال: أحمد محمد" />
+      <label>Ø§Ø³Ù… Ø§Ù„Ù…Ø´ØªØ±Ùƒ</label>
+      <input id="name" placeholder="Ù…Ø«Ø§Ù„: Ø£Ø­Ù…Ø¯ Ù…Ø­Ù…Ø¯" />
 
-      <label>رقم الهاتف (مع رمز الدولة، بدون + أو أصفار)</label>
-      <input id="phone" type="tel" placeholder="مثال: 9639xxxxxxxx" />
+      <label>Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ (Ù…Ø¹ Ø±Ù…Ø² Ø§Ù„Ø¯ÙˆÙ„Ø©ØŒ Ø¨Ø¯ÙˆÙ† + Ø£Ùˆ Ø£ØµÙØ§Ø±)</label>
+      <input id="phone" type="tel" placeholder="Ù…Ø«Ø§Ù„: 9639xxxxxxxx" />
 
-      <label>نوع الباقة المختارة</label>
-      <input id="package" list="packageList" placeholder="مثال: 4 ميجا / 8 ميجا / 16 ميجا" />
+      <label>Ù†ÙˆØ¹ Ø§Ù„Ø¨Ø§Ù‚Ø© Ø§Ù„Ù…Ø®ØªØ§Ø±Ø©</label>
+      <input id="package" list="packageList" placeholder="Ù…Ø«Ø§Ù„: 4 Ù…ÙŠØ¬Ø§ / 8 Ù…ÙŠØ¬Ø§ / 16 Ù…ÙŠØ¬Ø§" />
       <datalist id="packageList">
-        <option value="2 ميجا"></option>
-        <option value="4 ميجا"></option>
-        <option value="8 ميجا"></option>
-        <option value="16 ميجا"></option>
-        <option value="20 ميجا"></option>
-        <option value="مفتوحة"></option>
+        <option value="2 Ù…ÙŠØ¬Ø§"></option>
+        <option value="4 Ù…ÙŠØ¬Ø§"></option>
+        <option value="8 Ù…ÙŠØ¬Ø§"></option>
+        <option value="16 Ù…ÙŠØ¬Ø§"></option>
+        <option value="20 Ù…ÙŠØ¬Ø§"></option>
+        <option value="Ù…ÙØªÙˆØ­Ø©"></option>
       </datalist>
 
-      <label>المبلغ المدفوع</label>
-      <input id="amount" placeholder="مثال: 50000 ل.س أو 10$" />
+      <label>Ø§Ù„Ù…Ø¨Ù„Øº Ø§Ù„Ù…Ø¯ÙÙˆØ¹</label>
+      <input id="amount" placeholder="Ù…Ø«Ø§Ù„: 50000 Ù„.Ø³ Ø£Ùˆ 10$" />
 
-      <label>تاريخ التجديد</label>
+      <label>ØªØ§Ø±ÙŠØ® Ø§Ù„ØªØ¬Ø¯ÙŠØ¯</label>
       <input id="startDate" type="date" />
 
-      <label>تاريخ الانتهاء</label>
+      <label>ØªØ§Ø±ÙŠØ® Ø§Ù„Ø§Ù†ØªÙ‡Ø§Ø¡</label>
       <input id="endDate" type="date" />
 
-      <button class="btn btn-primary" onclick="addSubscriber()">حفظ المشترك</button>
+      <button class="btn btn-primary" onclick="addSubscriber()">Ø­ÙØ¸ Ø§Ù„Ù…Ø´ØªØ±Ùƒ</button>
       <div id="toast" class="toast"></div>
     </div>
 
-    <!-- صفحة الجدول -->
+    <!-- ØµÙØ­Ø© Ø§Ù„Ø¬Ø¯ÙˆÙ„ -->
     <div id="tab-list" class="hidden">
       <div class="card toolbar">
-        <input id="searchInput" placeholder="بحث بالاسم أو رقم الهاتف أو الباقة..." oninput="renderList()" />
+        <input id="searchInput" placeholder="Ø¨Ø­Ø« Ø¨Ø§Ù„Ø§Ø³Ù… Ø£Ùˆ Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø£Ùˆ Ø§Ù„Ø¨Ø§Ù‚Ø©..." oninput="renderList()" />
         <div class="filters">
-          <button class="chip active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
-          <button class="chip" data-filter="soon" onclick="setFilter('soon', this)">قريب الانتهاء (≤ 3 أيام)</button>
-          <button class="chip" data-filter="expired" onclick="setFilter('expired', this)">منتهٍ / اليوم</button>
+          <button class="chip active" data-filter="all" onclick="setFilter('all', this)">Ø§Ù„ÙƒÙ„</button>
+          <button class="chip" data-filter="soon" onclick="setFilter('soon', this)">Ù‚Ø±ÙŠØ¨ Ø§Ù„Ø§Ù†ØªÙ‡Ø§Ø¡ (â‰¤ 3 Ø£ÙŠØ§Ù…)</button>
+          <button class="chip" data-filter="expired" onclick="setFilter('expired', this)">Ù…Ù†ØªÙ‡Ù / Ø§Ù„ÙŠÙˆÙ…</button>
         </div>
         <div class="backup-bar">
-          <button class="btn-primary" style="width:auto;margin-top:0;padding:8px 12px;font-size:0.85rem;" onclick="toggleCsvBox()">حقن من إكسل (.xlsx / CSV)</button>
-          <button class="btn-ghost" onclick="exportBackup()">تصدير نسخة احتياطية</button>
-          <button class="btn-ghost" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+          <button class="btn-primary" style="width:auto;margin-top:0;padding:8px 12px;font-size:0.85rem;" onclick="toggleCsvBox()">Ø­Ù‚Ù† Ù…Ù† Ø¥ÙƒØ³Ù„ (.xlsx / CSV)</button>
+          <button class="btn-ghost" onclick="exportBackup()">ØªØµØ¯ÙŠØ± Ù†Ø³Ø®Ø© Ø§Ø­ØªÙŠØ§Ø·ÙŠØ©</button>
+          <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Ø§Ø³ØªÙŠØ±Ø§Ø¯ Ù†Ø³Ø®Ø©</button>
           <input id="importFile" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
         </div>
         <div id="csvBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
           <div class="hint" style="margin-bottom:6px;">
-            ارفع ملف إكسل عادي <strong>.xlsx / .xls</strong> أو <strong>.csv</strong> أو الصق صفوفاً مباشرة بالترتيب:
-            <strong>الاسم, الهاتف, الباقة, المبلغ, تاريخ_التجديد (اختياري), تاريخ_الانتهاء (اختياري)</strong>
+            Ø§Ø±ÙØ¹ Ù…Ù„Ù Ø¥ÙƒØ³Ù„ Ø¹Ø§Ø¯ÙŠ <strong>.xlsx / .xls</strong> Ø£Ùˆ <strong>.csv</strong> Ø£Ùˆ Ø§Ù„ØµÙ‚ ØµÙÙˆÙØ§Ù‹ Ù…Ø¨Ø§Ø´Ø±Ø© Ø¨Ø§Ù„ØªØ±ØªÙŠØ¨:
+            <strong>Ø§Ù„Ø§Ø³Ù…, Ø§Ù„Ù‡Ø§ØªÙ, Ø§Ù„Ø¨Ø§Ù‚Ø©, Ø§Ù„Ù…Ø¨Ù„Øº, ØªØ§Ø±ÙŠØ®_Ø§Ù„ØªØ¬Ø¯ÙŠØ¯ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ), ØªØ§Ø±ÙŠØ®_Ø§Ù„Ø§Ù†ØªÙ‡Ø§Ø¡ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)</strong>
           </div>
           <input id="csvFile" type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importExcelOrCsvFile(event)" style="margin-bottom:8px;" />
-          <textarea id="csvPaste" rows="4" placeholder="مثال:&#10;أحمد محمد, 963911111111, 8 ميجا, 50000 ل.س&#10;سارة علي, 963922222222, 16 ميجا, 10$"></textarea>
+          <textarea id="csvPaste" rows="4" placeholder="Ù…Ø«Ø§Ù„:&#10;Ø£Ø­Ù…Ø¯ Ù…Ø­Ù…Ø¯, 963911111111, 8 Ù…ÙŠØ¬Ø§, 50000 Ù„.Ø³&#10;Ø³Ø§Ø±Ø© Ø¹Ù„ÙŠ, 963922222222, 16 Ù…ÙŠØ¬Ø§, 10$"></textarea>
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <button class="btn-wa" style="width:auto;margin-top:0;padding:8px 14px;font-size:0.88rem;" onclick="injectCsvText()">حقن البيانات الآن</button>
-            <button class="btn-ghost" onclick="downloadSampleCsv()">تحميل نموذج CSV</button>
+            <button class="btn-wa" style="width:auto;margin-top:0;padding:8px 14px;font-size:0.88rem;" onclick="injectCsvText()">Ø­Ù‚Ù† Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø¢Ù†</button>
+            <button class="btn-ghost" onclick="downloadSampleCsv()">ØªØ­Ù…ÙŠÙ„ Ù†Ù…ÙˆØ°Ø¬ CSV</button>
           </div>
           <div id="csv-toast" class="toast" style="text-align:right;"></div>
         </div>
@@ -164,17 +215,17 @@
       <div id="list-container"></div>
     </div>
 
-    <!-- صفحة الإعدادات (رابط قناة واتساب) -->
+    <!-- ØµÙØ­Ø© Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª (Ø±Ø§Ø¨Ø· Ù‚Ù†Ø§Ø© ÙˆØ§ØªØ³Ø§Ø¨) -->
     <div id="tab-settings" class="card hidden">
-      <h3 style="margin-top:0;color:var(--primary);">إعدادات الرسائل</h3>
-      <label>رابط قناة واتساب الخاصة بالشركة</label>
+      <h3 style="margin-top:0;color:var(--primary);">Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ø±Ø³Ø§Ø¦Ù„</h3>
+      <label>Ø±Ø§Ø¨Ø· Ù‚Ù†Ø§Ø© ÙˆØ§ØªØ³Ø§Ø¨ Ø§Ù„Ø®Ø§ØµØ© Ø¨Ø§Ù„Ø´Ø±ÙƒØ©</label>
       <input id="channelLink" placeholder="https://whatsapp.com/channel/..." />
-      <div class="hint">سيُضاف هذا الرابط تلقائياً إلى نهاية رسالة التجديد والتنبيه.</div>
+      <div class="hint">Ø³ÙŠÙØ¶Ø§Ù Ù‡Ø°Ø§ Ø§Ù„Ø±Ø§Ø¨Ø· ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ Ø¥Ù„Ù‰ Ù†Ù‡Ø§ÙŠØ© Ø±Ø³Ø§Ù„Ø© Ø§Ù„ØªØ¬Ø¯ÙŠØ¯ ÙˆØ§Ù„ØªÙ†Ø¨ÙŠÙ‡.</div>
 
-      <label>اسم الشركة</label>
-      <input id="companyName" placeholder="شركة المستقبل نت" />
+      <label>Ø§Ø³Ù… Ø§Ù„Ø´Ø±ÙƒØ©</label>
+      <input id="companyName" placeholder="Ø´Ø±ÙƒØ© Ø§Ù„Ù…Ø³ØªÙ‚Ø¨Ù„ Ù†Øª" />
 
-      <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Ø­ÙØ¸ Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª</button>
       <div id="settings-toast" class="toast"></div>
     </div>
   </div>
@@ -188,8 +239,8 @@
 
     function getSettings() {
       const defaults = {
-        channelLink: 'ضع_رابط_قناة_الواتساب_هنا',
-        companyName: 'شركة المستقبل نت'
+        channelLink: 'Ø¶Ø¹_Ø±Ø§Ø¨Ø·_Ù‚Ù†Ø§Ø©_Ø§Ù„ÙˆØ§ØªØ³Ø§Ø¨_Ù‡Ù†Ø§',
+        companyName: 'Ø´Ø±ÙƒØ© Ø§Ù„Ù…Ø³ØªÙ‚Ø¨Ù„ Ù†Øª'
       };
       try {
         return { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
@@ -205,11 +256,11 @@
     }
 
     function saveSettings() {
-      const channelLink = document.getElementById('channelLink').value.trim() || 'ضع_رابط_قناة_الواتساب_هنا';
-      const companyName = document.getElementById('companyName').value.trim() || 'شركة المستقبل نت';
+      const channelLink = document.getElementById('channelLink').value.trim() || 'Ø¶Ø¹_Ø±Ø§Ø¨Ø·_Ù‚Ù†Ø§Ø©_Ø§Ù„ÙˆØ§ØªØ³Ø§Ø¨_Ù‡Ù†Ø§';
+      const companyName = document.getElementById('companyName').value.trim() || 'Ø´Ø±ÙƒØ© Ø§Ù„Ù…Ø³ØªÙ‚Ø¨Ù„ Ù†Øª';
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({ channelLink, companyName }));
       const toast = document.getElementById('settings-toast');
-      toast.textContent = 'تم حفظ الإعدادات بنجاح!';
+      toast.textContent = 'ØªÙ… Ø­ÙØ¸ Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø¨Ù†Ø¬Ø§Ø­!';
       setTimeout(() => (toast.textContent = ''), 2500);
     }
 
@@ -265,13 +316,13 @@
     function addSubscriber() {
       const name = document.getElementById('name').value.trim();
       const phone = document.getElementById('phone').value.replace(/\D/g, '');
-      const pkg = document.getElementById('package').value.trim() || 'غير محددة';
+      const pkg = document.getElementById('package').value.trim() || 'ØºÙŠØ± Ù…Ø­Ø¯Ø¯Ø©';
       const amount = document.getElementById('amount').value.trim();
       const startDate = startEl.value;
       const endDate = endEl.value;
 
       if (!name || !phone || !amount || !startDate || !endDate) {
-        return alert('يرجى تعبئة جميع الحقول المطلوبة');
+        return alert('ÙŠØ±Ø¬Ù‰ ØªØ¹Ø¨Ø¦Ø© Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø­Ù‚ÙˆÙ„ Ø§Ù„Ù…Ø·Ù„ÙˆØ¨Ø©');
       }
 
       const subs = getSubs();
@@ -283,28 +334,12 @@
       document.getElementById('package').value = '';
       document.getElementById('amount').value = '';
   
-    // تهيئة التطبيق للتثبيت (PWA)
+    // ØªÙ‡ÙŠØ¦Ø© Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ Ù„Ù„ØªØ«Ø¨ÙŠØª (PWA)
     let deferredPrompt = null;
-    (function setupManifest() {
-      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='88' font-weight='bold' fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E";
-      const manifest = {
-        name: "شركة المستقبل نت - إدارة الاشتراكات",
-        short_name: "المستقبل نت",
-        start_url: location.href,
-        display: "standalone",
-        background_color: "#f1f5f9",
-        theme_color: "#0f766e",
-        dir: "rtl",
-        lang: "ar",
-        icons: [
-          { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-      document.head.appendChild(link);
+    (function setupPWA() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     })();
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -326,18 +361,36 @@
         deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
       } else {
         alert(
-          'لتثبيت التطبيق كأيقونة على شاشتك:\n\n' +
-          '• على أندرويد (Chrome): اضغط قائمة المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".\n' +
-          '• على آيفون (Safari): اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".\n' +
-          '• على الكمبيوتر (Chrome / Edge): اضغط أيقونة التثبيت في شريط العنوان أعلى اليمين.'
+          'Ù„ØªØ«Ø¨ÙŠØª Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ ÙƒØ£ÙŠÙ‚ÙˆÙ†Ø© Ø¹Ù„Ù‰ Ø´Ø§Ø´ØªÙƒ:\n\n' +
+          'â€¢ Ø¹Ù„Ù‰ Ø£Ù†Ø¯Ø±ÙˆÙŠØ¯ (Chrome): Ø§Ø¶ØºØ· Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…ØªØµÙØ­ (â‹®) Ø«Ù… Ø§Ø®ØªØ± "ØªØ«Ø¨ÙŠØª Ø§Ù„ØªØ·Ø¨ÙŠÙ‚" Ø£Ùˆ "Ø§Ù„Ø¥Ø¶Ø§ÙØ© Ø¥Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©".\n' +
+          'â€¢ Ø¹Ù„Ù‰ Ø¢ÙŠÙÙˆÙ† (Safari): Ø§Ø¶ØºØ· Ø²Ø± Ø§Ù„Ù…Ø´Ø§Ø±ÙƒØ© Ø«Ù… "Ø¥Ø¶Ø§ÙØ© Ø¥Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©".\n' +
+          'â€¢ Ø¹Ù„Ù‰ Ø§Ù„ÙƒÙ…Ø¨ÙŠÙˆØªØ± (Chrome / Edge): Ø§Ø¶ØºØ· Ø£ÙŠÙ‚ÙˆÙ†Ø© Ø§Ù„ØªØ«Ø¨ÙŠØª ÙÙŠ Ø´Ø±ÙŠØ· Ø§Ù„Ø¹Ù†ÙˆØ§Ù† Ø£Ø¹Ù„Ù‰ Ø§Ù„ÙŠÙ…ÙŠÙ†.'
         );
       }
     }
 
+
+    const THEME_KEY = 'almostaqbal_net_theme_v1';
+    function applyTheme(theme) {
+      const mode = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', mode);
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = mode === 'dark' ? 'â˜€ï¸ Ù†Ù‡Ø§Ø±ÙŠ' : 'ðŸŒ™ Ø¯Ø§ÙƒÙ†';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', mode === 'dark' ? '#0b1220' : '#0f766e');
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
     setDefaultDates();
 
       const toast = document.getElementById('toast');
-      toast.textContent = 'تم الحفظ بنجاح! انتقل إلى صفحة الجدول للإرسال.';
+      toast.textContent = 'ØªÙ… Ø§Ù„Ø­ÙØ¸ Ø¨Ù†Ø¬Ø§Ø­! Ø§Ù†ØªÙ‚Ù„ Ø¥Ù„Ù‰ ØµÙØ­Ø© Ø§Ù„Ø¬Ø¯ÙˆÙ„ Ù„Ù„Ø¥Ø±Ø³Ø§Ù„.';
       setTimeout(() => (toast.textContent = ''), 3000);
     }
 
@@ -356,7 +409,7 @@
     function getFooter() {
       const st = getSettings();
       return (
-        `\n\nهذا الرقم مخصص للتواصل مع الشركة، يرجى الانضمام إلى قناتنا عبر واتساب لتصلك كل التفاصيل المهمة:\n` +
+        `\n\nÙ‡Ø°Ø§ Ø§Ù„Ø±Ù‚Ù… Ù…Ø®ØµØµ Ù„Ù„ØªÙˆØ§ØµÙ„ Ù…Ø¹ Ø§Ù„Ø´Ø±ÙƒØ©ØŒ ÙŠØ±Ø¬Ù‰ Ø§Ù„Ø§Ù†Ø¶Ù…Ø§Ù… Ø¥Ù„Ù‰ Ù‚Ù†Ø§ØªÙ†Ø§ Ø¹Ø¨Ø± ÙˆØ§ØªØ³Ø§Ø¨ Ù„ØªØµÙ„Ùƒ ÙƒÙ„ Ø§Ù„ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ù…Ù‡Ù…Ø©:\n` +
         `${st.channelLink}`
       );
     }
@@ -366,13 +419,13 @@
       if (!s) return;
       const st = getSettings();
       const msg =
-        `أهلاً وسهلاً بك ضمن ${st.companyName} 🌟\n` +
-        `عزيزنا المشترك ${s.name}،\n` +
-        `تم تجديد اشتراك الإنترنت بنجاح بتاريخ: ${s.startDate}\n` +
-        `نوع الباقة: ${s.pkg || 'غير محددة'}\n` +
-        `المبلغ المدفوع: ${s.amount}\n` +
-        `علماً أن اشتراكك ينتهي بتاريخ: ${s.endDate}\n` +
-        `شكراً لثقتك بنا!` +
+        `Ø£Ù‡Ù„Ø§Ù‹ ÙˆØ³Ù‡Ù„Ø§Ù‹ Ø¨Ùƒ Ø¶Ù…Ù† ${st.companyName} ðŸŒŸ\n` +
+        `Ø¹Ø²ÙŠØ²Ù†Ø§ Ø§Ù„Ù…Ø´ØªØ±Ùƒ ${s.name}ØŒ\n` +
+        `ØªÙ… ØªØ¬Ø¯ÙŠØ¯ Ø§Ø´ØªØ±Ø§Ùƒ Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª Ø¨Ù†Ø¬Ø§Ø­ Ø¨ØªØ§Ø±ÙŠØ®: ${s.startDate}\n` +
+        `Ù†ÙˆØ¹ Ø§Ù„Ø¨Ø§Ù‚Ø©: ${s.pkg || 'ØºÙŠØ± Ù…Ø­Ø¯Ø¯Ø©'}\n` +
+        `Ø§Ù„Ù…Ø¨Ù„Øº Ø§Ù„Ù…Ø¯ÙÙˆØ¹: ${s.amount}\n` +
+        `Ø¹Ù„Ù…Ø§Ù‹ Ø£Ù† Ø§Ø´ØªØ±Ø§ÙƒÙƒ ÙŠÙ†ØªÙ‡ÙŠ Ø¨ØªØ§Ø±ÙŠØ®: ${s.endDate}\n` +
+        `Ø´ÙƒØ±Ø§Ù‹ Ù„Ø«Ù‚ØªÙƒ Ø¨Ù†Ø§!` +
         getFooter();
       openWhatsApp(s.phone, msg);
     }
@@ -382,11 +435,11 @@
       if (!s) return;
       const st = getSettings();
       const msg =
-        `تنبيه من ${st.companyName} ⚠️\n` +
-        `عزيزنا المشترك ${s.name}،\n` +
-        `نود تذكيرك بأن اشتراك الإنترنت (باقة: ${s.pkg || 'غير محددة'}) قارب على الانتهاء.\n` +
-        `لتجنب قطع الخدمة، يرجى تسديد قيمة الاشتراك، علماً أنه بتاريخ ${s.endDate} سيتم قطع النت تلقائياً.\n` +
-        `شكراً لتعاونك.` +
+        `ØªÙ†Ø¨ÙŠÙ‡ Ù…Ù† ${st.companyName} âš ï¸\n` +
+        `Ø¹Ø²ÙŠØ²Ù†Ø§ Ø§Ù„Ù…Ø´ØªØ±Ùƒ ${s.name}ØŒ\n` +
+        `Ù†ÙˆØ¯ ØªØ°ÙƒÙŠØ±Ùƒ Ø¨Ø£Ù† Ø§Ø´ØªØ±Ø§Ùƒ Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª (Ø¨Ø§Ù‚Ø©: ${s.pkg || 'ØºÙŠØ± Ù…Ø­Ø¯Ø¯Ø©'}) Ù‚Ø§Ø±Ø¨ Ø¹Ù„Ù‰ Ø§Ù„Ø§Ù†ØªÙ‡Ø§Ø¡.\n` +
+        `Ù„ØªØ¬Ù†Ø¨ Ù‚Ø·Ø¹ Ø§Ù„Ø®Ø¯Ù…Ø©ØŒ ÙŠØ±Ø¬Ù‰ ØªØ³Ø¯ÙŠØ¯ Ù‚ÙŠÙ…Ø© Ø§Ù„Ø§Ø´ØªØ±Ø§ÙƒØŒ Ø¹Ù„Ù…Ø§Ù‹ Ø£Ù†Ù‡ Ø¨ØªØ§Ø±ÙŠØ® ${s.endDate} Ø³ÙŠØªÙ… Ù‚Ø·Ø¹ Ø§Ù„Ù†Øª ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹.\n` +
+        `Ø´ÙƒØ±Ø§Ù‹ Ù„ØªØ¹Ø§ÙˆÙ†Ùƒ.` +
         getFooter();
       openWhatsApp(s.phone, msg);
     }
@@ -397,7 +450,7 @@
       if (idx === -1) return;
 
       const s = subs[idx];
-      const newAmount = prompt(`تجديد اشتراك ${s.name} (${s.pkg || ''}) لـ 30 يوماً.\nأدخل المبلغ المدفوع:`, s.amount);
+      const newAmount = prompt(`ØªØ¬Ø¯ÙŠØ¯ Ø§Ø´ØªØ±Ø§Ùƒ ${s.name} (${s.pkg || ''}) Ù„Ù€ 30 ÙŠÙˆÙ…Ø§Ù‹.\nØ£Ø¯Ø®Ù„ Ø§Ù„Ù…Ø¨Ù„Øº Ø§Ù„Ù…Ø¯ÙÙˆØ¹:`, s.amount);
       if (newAmount === null) return;
 
       const todayStr = formatDate(new Date());
@@ -410,13 +463,13 @@
       saveSubs(subs);
       renderList();
 
-      if (confirm('تم التجديد! هل تريد إرسال رسالة تأكيد التجديد عبر واتساب الآن؟')) {
+      if (confirm('ØªÙ… Ø§Ù„ØªØ¬Ø¯ÙŠØ¯! Ù‡Ù„ ØªØ±ÙŠØ¯ Ø¥Ø±Ø³Ø§Ù„ Ø±Ø³Ø§Ù„Ø© ØªØ£ÙƒÙŠØ¯ Ø§Ù„ØªØ¬Ø¯ÙŠØ¯ Ø¹Ø¨Ø± ÙˆØ§ØªØ³Ø§Ø¨ Ø§Ù„Ø¢Ù†ØŸ')) {
         sendWelcome(id);
       }
     }
 
     function deleteSub(id) {
-      if (!confirm('هل تريد حذف هذا المشترك؟')) return;
+      if (!confirm('Ù‡Ù„ ØªØ±ÙŠØ¯ Ø­Ø°Ù Ù‡Ø°Ø§ Ø§Ù„Ù…Ø´ØªØ±ÙƒØŸ')) return;
       saveSubs(getSubs().filter(x => x.id !== id));
       renderList();
     }
@@ -439,12 +492,12 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          if (!Array.isArray(imported)) return alert('ملف غير صالح');
+          if (!Array.isArray(imported)) return alert('Ù…Ù„Ù ØºÙŠØ± ØµØ§Ù„Ø­');
           saveSubs(imported);
           renderList();
-          alert('تم استيراد النسخة الاحتياطية بنجاح.');
+          alert('ØªÙ… Ø§Ø³ØªÙŠØ±Ø§Ø¯ Ø§Ù„Ù†Ø³Ø®Ø© Ø§Ù„Ø§Ø­ØªÙŠØ§Ø·ÙŠØ© Ø¨Ù†Ø¬Ø§Ø­.');
         } catch {
-          alert('تعذر قراءة الملف.');
+          alert('ØªØ¹Ø°Ø± Ù‚Ø±Ø§Ø¡Ø© Ø§Ù„Ù…Ù„Ù.');
         }
       };
       reader.readAsText(file);
@@ -469,23 +522,23 @@
       });
 
       if (!subs.length) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">لا توجد نتائج مطابقة.</div>';
+        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Ù„Ø§ ØªÙˆØ¬Ø¯ Ù†ØªØ§Ø¦Ø¬ Ù…Ø·Ø§Ø¨Ù‚Ø©.</div>';
         return;
       }
 
       container.innerHTML = subs.map(s => {
         const diff = daysRemaining(s.endDate);
-        let statusClass = '', badgeClass = 'ok', badgeText = `متبقي ${diff} يوم`;
+        let statusClass = '', badgeClass = 'ok', badgeText = `Ù…ØªØ¨Ù‚ÙŠ ${diff} ÙŠÙˆÙ…`;
         if (diff <= 0) {
           statusClass = 'expired'; badgeClass = 'expired';
-          badgeText = diff === 0 ? 'ينتهي اليوم!' : `منتهي منذ ${Math.abs(diff)} يوم`;
+          badgeText = diff === 0 ? 'ÙŠÙ†ØªÙ‡ÙŠ Ø§Ù„ÙŠÙˆÙ…!' : `Ù…Ù†ØªÙ‡ÙŠ Ù…Ù†Ø° ${Math.abs(diff)} ÙŠÙˆÙ…`;
         } else if (diff <= 3) {
           statusClass = 'soon'; badgeClass = 'soon';
-          badgeText = `تنبيه: متبقي ${diff} أيام`;
+          badgeText = `ØªÙ†Ø¨ÙŠÙ‡: Ù…ØªØ¨Ù‚ÙŠ ${diff} Ø£ÙŠØ§Ù…`;
         }
 
         const warnBtn = diff <= 3
-          ? `<button class="btn btn-warn full" onclick="sendWarning(${s.id})">إرسال تنبيه القطع (واتساب)</button>`
+          ? `<button class="btn btn-warn full" onclick="sendWarning(${s.id})">Ø¥Ø±Ø³Ø§Ù„ ØªÙ†Ø¨ÙŠÙ‡ Ø§Ù„Ù‚Ø·Ø¹ (ÙˆØ§ØªØ³Ø§Ø¨)</button>`
           : '';
 
         return `
@@ -495,16 +548,16 @@
               <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
             <div class="meta">
-              الهاتف: ${s.phone} | الباقة: <strong>${s.pkg || 'غير محددة'}</strong> | المبلغ: ${s.amount}<br>
-              التجديد: ${s.startDate} — الانتهاء: ${s.endDate}
+              Ø§Ù„Ù‡Ø§ØªÙ: ${s.phone} | Ø§Ù„Ø¨Ø§Ù‚Ø©: <strong>${s.pkg || 'ØºÙŠØ± Ù…Ø­Ø¯Ø¯Ø©'}</strong> | Ø§Ù„Ù…Ø¨Ù„Øº: ${s.amount}<br>
+              Ø§Ù„ØªØ¬Ø¯ÙŠØ¯: ${s.startDate} â€” Ø§Ù„Ø§Ù†ØªÙ‡Ø§Ø¡: ${s.endDate}
             </div>
             <div class="actions-grid">
-              <button class="btn btn-wa" onclick="sendWelcome(${s.id})">رسالة التجديد (واتساب)</button>
-              <button class="btn btn-renew" onclick="quickRenew(${s.id})">تجديد سريع (+30 يوم)</button>
+              <button class="btn btn-wa" onclick="sendWelcome(${s.id})">Ø±Ø³Ø§Ù„Ø© Ø§Ù„ØªØ¬Ø¯ÙŠØ¯ (ÙˆØ§ØªØ³Ø§Ø¨)</button>
+              <button class="btn btn-renew" onclick="quickRenew(${s.id})">ØªØ¬Ø¯ÙŠØ¯ Ø³Ø±ÙŠØ¹ (+30 ÙŠÙˆÙ…)</button>
               ${warnBtn}
             </div>
             <div style="margin-top:8px;">
-              <button class="btn-danger" onclick="deleteSub(${s.id})">حذف</button>
+              <button class="btn-danger" onclick="deleteSub(${s.id})">Ø­Ø°Ù</button>
             </div>
           </div>
         `;
@@ -517,9 +570,9 @@
 
     function downloadSampleCsv() {
       const sample =
-        "الاسم,الهاتف,الباقة,المبلغ,تاريخ_التجديد,تاريخ_الانتهاء\n" +
-        "أحمد محمد,963911111111,8 ميجا,50000 ل.س,2026-12-21,2027-01-20\n" +
-        "سارة علي,963922222222,16 ميجا,10$,2026-12-21,2027-01-20";
+        "Ø§Ù„Ø§Ø³Ù…,Ø§Ù„Ù‡Ø§ØªÙ,Ø§Ù„Ø¨Ø§Ù‚Ø©,Ø§Ù„Ù…Ø¨Ù„Øº,ØªØ§Ø±ÙŠØ®_Ø§Ù„ØªØ¬Ø¯ÙŠØ¯,ØªØ§Ø±ÙŠØ®_Ø§Ù„Ø§Ù†ØªÙ‡Ø§Ø¡\n" +
+        "Ø£Ø­Ù…Ø¯ Ù…Ø­Ù…Ø¯,963911111111,8 Ù…ÙŠØ¬Ø§,50000 Ù„.Ø³,2026-12-21,2027-01-20\n" +
+        "Ø³Ø§Ø±Ø© Ø¹Ù„ÙŠ,963922222222,16 Ù…ÙŠØ¬Ø§,10$,2026-12-21,2027-01-20";
       const blob = new Blob(["\uFEFF" + sample], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -570,7 +623,7 @@
     }
 
     function injectRows(rows) {
-      if (!rows || !rows.length) return alert('لا توجد بيانات لحقنها.');
+      if (!rows || !rows.length) return alert('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø¨ÙŠØ§Ù†Ø§Øª Ù„Ø­Ù‚Ù†Ù‡Ø§.');
 
       const subs = getSubs();
       const todayStr = formatDate(new Date());
@@ -581,14 +634,14 @@
 
         const firstStr = String(cols[0] ?? '').trim();
         const firstLower = firstStr.toLowerCase();
-        if (idx === 0 && (firstLower.includes('الاسم') || firstLower === 'name')) return;
+        if (idx === 0 && (firstLower.includes('Ø§Ù„Ø§Ø³Ù…') || firstLower === 'name')) return;
 
         const name = firstStr;
         const phone = String(cols[1] ?? '').replace(/\D/g, '');
         if (!name || !phone) return;
 
-        const pkg = String(cols[2] ?? '').trim() || 'غير محددة';
-        const amount = String(cols[3] ?? '').trim() || 'غير محدد';
+        const pkg = String(cols[2] ?? '').trim() || 'ØºÙŠØ± Ù…Ø­Ø¯Ø¯Ø©';
+        const amount = String(cols[3] ?? '').trim() || 'ØºÙŠØ± Ù…Ø­Ø¯Ø¯';
         const startDate = normalizeExcelDate(cols[4], todayStr);
         const endDate = normalizeExcelDate(cols[5], addDays(startDate, 30));
 
@@ -604,12 +657,12 @@
         added++;
       });
 
-      if (!added) return alert('لم يتم العثور على صفوف صالحة. تأكد من وجود الاسم ورقم الهاتف.');
+      if (!added) return alert('Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ ØµÙÙˆÙ ØµØ§Ù„Ø­Ø©. ØªØ£ÙƒØ¯ Ù…Ù† ÙˆØ¬ÙˆØ¯ Ø§Ù„Ø§Ø³Ù… ÙˆØ±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ.');
 
       saveSubs(subs);
       renderList();
       const toast = document.getElementById('csv-toast');
-      toast.textContent = `تم حقن ${added} مشترك بنجاح!`;
+      toast.textContent = `ØªÙ… Ø­Ù‚Ù† ${added} Ù…Ø´ØªØ±Ùƒ Ø¨Ù†Ø¬Ø§Ø­!`;
       setTimeout(() => (toast.textContent = ''), 4000);
     }
 
@@ -635,7 +688,7 @@
 
       if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
         if (typeof XLSX === 'undefined') {
-          alert('مكتبة قراءة ملفات الإكسل تحتاج لاتصال إنترنت عند فتح الصفحة، أو احفظ الملف بصيغة CSV.');
+          alert('Ù…ÙƒØªØ¨Ø© Ù‚Ø±Ø§Ø¡Ø© Ù…Ù„ÙØ§Øª Ø§Ù„Ø¥ÙƒØ³Ù„ ØªØ­ØªØ§Ø¬ Ù„Ø§ØªØµØ§Ù„ Ø¥Ù†ØªØ±Ù†Øª Ø¹Ù†Ø¯ ÙØªØ­ Ø§Ù„ØµÙØ­Ø©ØŒ Ø£Ùˆ Ø§Ø­ÙØ¸ Ø§Ù„Ù…Ù„Ù Ø¨ØµÙŠØºØ© CSV.');
           event.target.value = '';
           return;
         }
@@ -648,7 +701,7 @@
             const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: true });
             injectRows(rows);
           } catch {
-            alert('تعذر قراءة ملف الإكسل.');
+            alert('ØªØ¹Ø°Ø± Ù‚Ø±Ø§Ø¡Ø© Ù…Ù„Ù Ø§Ù„Ø¥ÙƒØ³Ù„.');
           }
           event.target.value = '';
         };
