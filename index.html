@@ -4,55 +4,58 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>المستقبل نت - إدارة الاشتراكات</title>
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#09090b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="المستقبل نت" />
-  <link id="app-icon" rel="icon" type="image/svg+xml" href="./icon-192.png" />
+  <link id="app-icon" rel="icon" type="image/png" href="./icon-192.png" />
   <link id="apple-icon" rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    :root {
-      --primary: #0f766e;
+    :root,
+    html[data-theme="dark"] {
+      --primary: #9f1239;
+      --primary-hover: #be123c;
       --wa: #16a34a;
       --warn: #d97706;
       --danger: #dc2626;
-      --renew: #2563eb;
-      --bg: #f1f5f9;
+      --renew: #be123c;
+      --bg: #09090b;
+      --card: #140b0e;
+      --text: #f5f5f5;
+      --muted: #d4a5ad;
+      --border: #4c1d28;
+      --divider: #2a1016;
+      --tab-bg: #1f0e13;
+      --soon-bg: #291d08;
+      --expired-bg: #3b0a14;
+      --banner-bg: #240b12;
+      --banner-border: #881337;
+      --banner-text: #fecdd3;
+      --shadow: 0 4px 14px rgba(0,0,0,0.55);
+    }
+    html[data-theme="light"] {
+      --primary: #7f1d1d;
+      --primary-hover: #991b1b;
+      --wa: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --renew: #7f1d1d;
+      --bg: #faf5f6;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --divider: #e2e8f0;
-      --tab-bg: #e2e8f0;
+      --text: #18080c;
+      --muted: #6b3b45;
+      --border: #e2c2c9;
+      --divider: #f1dfe3;
+      --tab-bg: #f6e7ea;
       --soon-bg: #fffbeb;
       --expired-bg: #fef2f2;
-      --banner-bg: #ecfdf5;
-      --banner-border: #a7f3d0;
-      --banner-text: #065f46;
-      --shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    html[data-theme="dark"] {
-      --primary: #14b8a6;
-      --wa: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --renew: #3b82f6;
-      --bg: #0b1220;
-      --card: #111827;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --divider: #1e293b;
-      --tab-bg: #1e293b;
-      --soon-bg: #2a210c;
-      --expired-bg: #2b1215;
-      --banner-bg: #0d2b26;
-      --banner-border: #115e59;
-      --banner-text: #99f6e4;
-      --shadow: 0 2px 8px rgba(0,0,0,0.35);
+      --banner-bg: #fdf2f4;
+      --banner-border: #f3c6cf;
+      --banner-text: #7f1d1d;
+      --shadow: 0 2px 8px rgba(127,29,29,0.08);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
@@ -62,56 +65,57 @@
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       flex: 1; padding: 11px 6px; border: none; border-radius: 10px;
-      background: #e2e8f0; color: var(--text); font-weight: 700; cursor: pointer; font-size: 0.92rem;
+      background: var(--tab-bg); color: var(--text); font-weight: 700; cursor: pointer; font-size: 0.92rem;
     }
-    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-btn.active { background: var(--primary) !important; color: #fff !important; }
 
     .card {
       background: var(--card); padding: 16px; border-radius: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 12px;
+      box-shadow: var(--shadow); margin-bottom: 12px;
     }
     label { display: block; margin-top: 10px; font-weight: 600; font-size: 0.92rem; }
     input, select, textarea {
-      width: 100%; padding: 11px; margin-top: 5px; border: 1px solid #cbd5e1;
-      border-radius: 8px; font-size: 1rem; background: #fff;
+      width: 100%; padding: 11px; margin-top: 5px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 1rem; background: var(--bg); color: var(--text);
     }
     .btn {
       width: 100%; padding: 11px; margin-top: 10px; border: none; border-radius: 8px;
       font-weight: 700; font-size: 0.96rem; cursor: pointer; color: #fff;
     }
     .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
     .btn-wa { background: var(--wa); }
     .btn-warn { background: var(--warn); }
     .btn-renew { background: var(--renew); }
     .btn-danger { background: var(--danger); padding: 8px 12px; font-size: 0.85rem; width: auto; }
-    .btn-ghost { background: #e2e8f0; color: var(--text); padding: 8px 12px; font-size: 0.85rem; width: auto; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-ghost { background: var(--tab-bg); color: var(--text); padding: 8px 12px; font-size: 0.85rem; width: auto; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
 
     .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .actions-grid .full { grid-column: 1 / -1; }
 
     .sub-card { border-right: 5px solid var(--primary); }
-    .sub-card.soon { border-right-color: var(--warn); background: #fffbeb; }
-    .sub-card.expired { border-right-color: var(--danger); background: #fef2f2; }
+    .sub-card.soon { border-right-color: var(--warn); background: var(--soon-bg); }
+    .sub-card.expired { border-right-color: var(--danger); background: var(--expired-bg); }
 
     .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .badge {
       padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      background: #e2e8f0; color: var(--text);
+      background: var(--tab-bg); color: var(--text);
     }
     .badge.ok { background: #dcfce7; color: #166534; }
     .badge.soon { background: #fef3c7; color: #92400e; }
     .badge.expired { background: #fee2e2; color: #991b1b; }
     .meta { color: var(--muted); font-size: 0.9rem; margin: 8px 0; line-height: 1.7; }
     .hidden { display: none; }
-    .toast { text-align: center; color: #166534; font-weight: 700; margin-top: 10px; font-size: 0.95rem; }
+    .toast { text-align: center; color: #22c55e; font-weight: 700; margin-top: 10px; font-size: 0.95rem; }
 
     .toolbar { display: flex; flex-direction: column; gap: 8px; }
     .filters { display: flex; gap: 6px; flex-wrap: wrap; }
     .chip {
-      border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
       padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip.active { background: var(--primary) !important; border-color: var(--primary) !important; color: #fff !important; }
     .backup-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 12px; }
@@ -121,14 +125,6 @@
       padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
       cursor: pointer; white-space: nowrap; box-shadow: var(--shadow);
     }
-    .tab-btn { background: var(--tab-bg); }
-    .card { box-shadow: var(--shadow); }
-    input, select, textarea { border-color: var(--border); background: var(--bg); color: var(--text); }
-    .btn-ghost { background: var(--tab-bg); color: var(--text); }
-    .chip { border-color: var(--border); background: var(--bg); color: var(--text); }
-    .badge { background: var(--tab-bg); color: var(--text); }
-    .sub-card.soon { background: var(--soon-bg); }
-    .sub-card.expired { background: var(--expired-bg); }
     #install-banner { background: var(--banner-bg) !important; border-color: var(--banner-border) !important; }
     #install-banner span { color: var(--banner-text) !important; }
     #csvBox { border-top-color: var(--divider) !important; }
@@ -139,10 +135,10 @@
     <div class="topbar">
       <img src="./icon-192.png" alt="شعار المستقبل نت" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" />
       <h1>شركة المستقبل نت — إدارة الاشتراكات</h1>
-      <button id="theme-btn" class="theme-btn" type="button" onclick="toggleTheme()">🌙 داكن</button>
+      <button id="theme-btn" class="theme-btn" type="button" onclick="toggleTheme()">☀️ نهاري</button>
     </div>
-    <div id="install-banner" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#ecfdf5;border:1px solid #a7f3d0;">
-      <span style="font-size:0.88rem;font-weight:700;color:#065f46;">ثبّت التطبيق على جهازك للوصول السريع</span>
+    <div id="install-banner" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;">
+      <span style="font-size:0.88rem;font-weight:700;">ثبّت التطبيق على جهازك للوصول السريع</span>
       <button id="install-btn" class="btn-primary" style="width:auto;margin-top:0;padding:7px 14px;font-size:0.85rem;white-space:nowrap;" onclick="triggerInstall()">تثبيت التطبيق</button>
     </div>
 
@@ -199,7 +195,7 @@
           <button class="btn-ghost" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
           <input id="importFile" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
         </div>
-        <div id="csvBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
+        <div id="csvBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--divider);">
           <div class="hint" style="margin-bottom:6px;">
             ارفع ملف إكسل عادي <strong>.xlsx / .xls</strong> أو <strong>.csv</strong> أو الصق صفوفاً مباشرة بالترتيب:
             <strong>الاسم, الهاتف, الباقة, المبلغ, تاريخ_التجديد (اختياري), تاريخ_الانتهاء (اختياري)</strong>
@@ -216,7 +212,7 @@
       <div id="list-container"></div>
     </div>
 
-    <!-- صفحة الإعدادات (رابط قناة واتساب) -->
+    <!-- صفحة الإعدادات -->
     <div id="tab-settings" class="card hidden">
       <h3 style="margin-top:0;color:var(--primary);">إعدادات الرسائل</h3>
       <label>رابط قناة واتساب الخاصة بالشركة</label>
@@ -234,9 +230,60 @@
   <script>
     const STORAGE_KEY = 'almostaqbal_net_subs_v2';
     const SETTINGS_KEY = 'almostaqbal_net_settings_v1';
+    const THEME_KEY = 'almostaqbal_net_theme_v1';
     const startEl = document.getElementById('startDate');
     const endEl = document.getElementById('endDate');
     let currentFilter = 'all';
+    let deferredPrompt = null;
+
+    function applyTheme(theme) {
+      const mode = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', mode);
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = mode === 'dark' ? '☀️ نهاري' : '🌙 داكن';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', mode === 'dark' ? '#09090b' : '#7f1d1d');
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
+
+    (function setupPWA() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'none';
+    });
+
+    function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+      } else {
+        alert(
+          'لتثبيت التطبيق كأيقونة على شاشتك:\n\n' +
+          '• على أندرويد (Chrome): اضغط قائمة المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "إنشاء اختصار".\n' +
+          '• على آيفون (Safari): اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".\n' +
+          '• على الكمبيوتر (Chrome / Edge): اضغط أيقونة التثبيت في شريط العنوان.'
+        );
+      }
+    }
 
     function getSettings() {
       const defaults = {
@@ -334,61 +381,7 @@
       document.getElementById('phone').value = '';
       document.getElementById('package').value = '';
       document.getElementById('amount').value = '';
-  
-    // تهيئة التطبيق للتثبيت (PWA)
-    let deferredPrompt = null;
-    (function setupPWA() {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-    })();
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const banner = document.getElementById('install-banner');
-      if (banner) banner.style.display = 'flex';
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      const banner = document.getElementById('install-banner');
-      if (banner) banner.style.display = 'none';
-    });
-
-    function triggerInstall() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
-      } else {
-        alert(
-          'لتثبيت التطبيق كأيقونة على شاشتك:\n\n' +
-          '• على أندرويد (Chrome): اضغط قائمة المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".\n' +
-          '• على آيفون (Safari): اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".\n' +
-          '• على الكمبيوتر (Chrome / Edge): اضغط أيقونة التثبيت في شريط العنوان أعلى اليمين.'
-        );
-      }
-    }
-
-
-    const THEME_KEY = 'almostaqbal_net_theme_v1';
-    function applyTheme(theme) {
-      const mode = theme === 'dark' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', mode);
-      const btn = document.getElementById('theme-btn');
-      if (btn) btn.textContent = mode === 'dark' ? '☀️ نهاري' : '🌙 داكن';
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', mode === 'dark' ? '#0b1220' : '#0f766e');
-    }
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      const next = current === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
-      applyTheme(next);
-    }
-    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
-
-    setDefaultDates();
+      setDefaultDates();
 
       const toast = document.getElementById('toast');
       toast.textContent = 'تم الحفظ بنجاح! انتقل إلى صفحة الجدول للإرسال.';
@@ -523,7 +516,7 @@
       });
 
       if (!subs.length) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">لا توجد نتائج مطابقة.</div>';
+        container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد نتائج مطابقة.</div>';
         return;
       }
 
@@ -717,6 +710,7 @@
       }
     }
 
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
     setDefaultDates();
     saveSubs(getSubs());
     loadSettingsUI();
